@@ -1,6 +1,18 @@
 #cloud-config
+
+hostname: ${server_name}
 package_update: true
 package_upgrade: true
+
+# Install basic packages first
+users:
+  - name: ${username}
+    groups: [sudo]
+    shell: /bin/bash
+    lock_passwd: true
+    sudo: ['ALL=(ALL) NOPASSWD:ALL']
+    ssh_authorized_keys:
+      - ${ssh_public_key}
 
 packages:
   - python3-pip
@@ -33,15 +45,12 @@ write_files:
         -e "db_host=${db_host}" \
         -e "db_password=${db_password}" \
         -e "redis_host=${redis_host}" \
-        -e "domain_name=${domain_name}" \
         -e "php_version=${php_version}" \
         -e "humhub_version=${humhub_version}" \
         -e "nginx_worker_processes=${nginx_worker_processes}" \
         -e "humhub_admin_email=${humhub_admin_email}" \
         -e "humhub_admin_username=${humhub_admin_username}" \
         -e "humhub_admin_password=${humhub_admin_password}" \
-        -e "enable_ssl=${enable_ssl}" \
-        -e "letsencrypt_email=${letsencrypt_email}" \
         -e "keycloak_integration=${keycloak_integration}" \
         -e "keycloak_server_url=${keycloak_server_url}" \
         -e "keycloak_realm=${keycloak_realm}" \
@@ -55,6 +64,8 @@ write_files:
       ${ansible_zip_content}
 
 runcmd:
-  - /opt/ansible-setup.sh
+  - /opt/ansible-setup.sh > /var/log/ansible-setup.log 2>&1
+
+  
 
 final_message: "Application server setup completed successfully"

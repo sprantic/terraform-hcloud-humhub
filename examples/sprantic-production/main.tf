@@ -1,16 +1,12 @@
-terraform {
-  required_version = ">= 1.0"
-  required_providers {
-    hcloud = {
-      source  = "hetznercloud/hcloud"
-      version = "~> 1.45"
-    }
-  }
-}
-
 # Configure the Hetzner Cloud Provider
 provider "hcloud" {
   token = var.hcloud_token
+}
+
+# Configure the Tailscale Provider
+provider "tailscale" {
+  api_key = var.tailscale_api_key
+  tailnet = var.tailscale_tailnet
 }
 
 # Deploy HumHub for Sprantic with SSL
@@ -18,7 +14,7 @@ module "humhub_sprantic" {
   source = "../../"
 
   # Project configuration
-  project_name   = "humhub-sprantic"
+  project_name   = "sprantic-humhub"
   ssh_key_name = var.ssh_key_name
 
   # Server configuration - Production sizing
@@ -27,14 +23,7 @@ module "humhub_sprantic" {
   database_server_type   = "cpx31"  # 2 vCPUs, 8 GB RAM
   redis_server_type      = "cpx21"  # 2 vCPUs, 4 GB RAM
 
-  # Network configuration
-  network_cidr = "10.0.0.0/16"
-  subnet_cidr  = "10.0.1.0/24"
 
-  # Domain and SSL configuration
-  domain_name       = "humhub.sprantic.ai"
-  enable_ssl        = true
-  letsencrypt_email = "admin@sprantic.ai"
 
   # HumHub configuration
   humhub_version        = "1.15"
@@ -42,11 +31,7 @@ module "humhub_sprantic" {
   humhub_admin_username = "admin"
   humhub_admin_password = var.humhub_admin_password
 
-  # Security - Restrict SSH access
-  allowed_ssh_ips = var.allowed_ssh_ips
-
   # Production features
-  enable_load_balancer = false  # Can be enabled later for scaling
   backup_enabled       = true
   monitoring_enabled   = true
 
@@ -62,13 +47,19 @@ module "humhub_sprantic" {
   # Use single server mode to reduce server count and avoid IP limits
   single_server_mode = true
   
-  # Note: Database and Redis servers are private-only by default (no public IPs)
-  # Only the app server needs a public IP for web access
+  # Tailscale configuration
+  tailscale_api_key = var.tailscale_api_key
+  tailscale_tailnet = var.tailscale_tailnet
+  tailscale_username = "admin"
+  
+  # Note: All servers are now accessible via Tailscale network only
+  # No need for public IPs except for web traffic
 
   tags = {
     Environment = "production"
     Project     = "humhub-sprantic"
     Domain      = "humhub.sprantic.ai"
     Owner       = "sprantic"
+    Network     = "tailscale"
   }
 }

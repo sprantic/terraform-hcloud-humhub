@@ -39,35 +39,7 @@ variable "redis_server_type" {
   default     = "cx11"
 }
 
-variable "network_cidr" {
-  description = "CIDR block for the private network"
-  type        = string
-  default     = "10.0.0.0/16"
-}
 
-variable "subnet_cidr" {
-  description = "CIDR block for the subnet"
-  type        = string
-  default     = "10.0.1.0/24"
-}
-
-variable "domain_name" {
-  description = "Domain name for the HumHub installation (optional)"
-  type        = string
-  default     = ""
-}
-
-variable "enable_ssl" {
-  description = "Whether to enable SSL/TLS with Let's Encrypt"
-  type        = bool
-  default     = false
-}
-
-variable "letsencrypt_email" {
-  description = "Email address for Let's Encrypt certificate registration"
-  type        = string
-  default     = ""
-}
 
 variable "humhub_version" {
   description = "Version of HumHub to install"
@@ -94,17 +66,6 @@ variable "humhub_admin_password" {
   sensitive   = true
 }
 
-variable "allowed_ssh_ips" {
-  description = "List of IP addresses allowed to SSH to servers"
-  type        = list(string)
-  default     = ["0.0.0.0/0"]
-}
-
-variable "enable_load_balancer" {
-  description = "Whether to create a load balancer"
-  type        = bool
-  default     = false
-}
 
 variable "backup_enabled" {
   description = "Whether to enable automated backups"
@@ -149,4 +110,21 @@ variable "tags" {
     Environment = "example"
     Project     = "humhub"
   }
+}
+
+variable "tailscale_api_key" {
+  description = "Tailscale API key for device management (required for automatic cleanup on destroy)"
+  type        = string
+  sensitive   = true
+}
+
+variable "tailscale_tailnet" {
+  description = "Tailscale tailnet name (e.g., 'example.com' or 'user@domain.com')"
+  type        = string
+}
+
+variable "tailscale_username" {
+  description = "Username for the created user on Tailscale servers"
+  type        = string
+  default     = "sprantic"
 }

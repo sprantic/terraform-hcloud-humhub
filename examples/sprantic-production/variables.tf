@@ -16,7 +16,18 @@ variable "humhub_admin_password" {
 }
 
 variable "allowed_ssh_ips" {
-  description = "List of IP addresses allowed to SSH to servers"
+  description = "List of IP addresses allowed to SSH to servers (deprecated with Tailscale)"
   type        = list(string)
-  default     = ["0.0.0.0/0"]  # Restrict this to your office/home IP for security
+  default     = ["0.0.0.0/0"]  # Not used with Tailscale, kept for compatibility
+}
+
+variable "tailscale_api_key" {
+  description = "Tailscale API key for device management (required for automatic cleanup on destroy)"
+  type        = string
+  sensitive   = true
+}
+
+variable "tailscale_tailnet" {
+  description = "Tailscale tailnet name (e.g., 'sprantic.ai' or 'user@domain.com')"
+  type        = string
 }

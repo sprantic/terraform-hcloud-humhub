@@ -1,6 +1,18 @@
 #cloud-config
+
+hostname: ${server_name}
 package_update: true
 package_upgrade: true
+
+# Install basic packages first
+users:
+  - name: ${username}
+    groups: [sudo]
+    shell: /bin/bash
+    lock_passwd: true
+    sudo: ['ALL=(ALL) NOPASSWD:ALL']
+    ssh_authorized_keys:
+      - ${ssh_public_key}
 
 packages:
   - python3-pip
@@ -41,6 +53,6 @@ write_files:
       ${ansible_zip_content}
 
 runcmd:
-  - /opt/ansible-setup.sh
+  - /opt/ansible-setup.sh > /var/log/ansible-setup.log 2>&1
 
 final_message: "Database server setup completed successfully"

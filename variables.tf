@@ -21,23 +21,6 @@ variable "server_location" {
   default     = "nbg1"
 }
 
-variable "network_zone" {
-  description = "Network zone for the subnet"
-  type        = string
-  default     = "eu-central"
-}
-
-variable "network_cidr" {
-  description = "CIDR block for the private network"
-  type        = string
-  default     = "10.0.0.0/16"
-}
-
-variable "subnet_cidr" {
-  description = "CIDR block for the subnet"
-  type        = string
-  default     = "10.0.1.0/24"
-}
 
 variable "app_server_type" {
   description = "Server type for the application server"
@@ -55,48 +38,6 @@ variable "redis_server_type" {
   description = "Server type for the Redis server"
   type        = string
   default     = "cx11"
-}
-
-variable "app_private_ip" {
-  description = "Private IP address for the application server"
-  type        = string
-  default     = "10.0.1.10"
-}
-
-variable "database_private_ip" {
-  description = "Private IP address for the database server"
-  type        = string
-  default     = "10.0.1.20"
-}
-
-variable "redis_private_ip" {
-  description = "Private IP address for the Redis server"
-  type        = string
-  default     = "10.0.1.30"
-}
-
-variable "allowed_ssh_ips" {
-  description = "List of IP addresses allowed to SSH to servers"
-  type        = list(string)
-  default     = ["0.0.0.0/0"]
-}
-
-variable "domain_name" {
-  description = "Domain name for the HumHub installation"
-  type        = string
-  default     = ""
-}
-
-variable "enable_load_balancer" {
-  description = "Whether to create a load balancer"
-  type        = bool
-  default     = false
-}
-
-variable "load_balancer_type" {
-  description = "Type of load balancer to create"
-  type        = string
-  default     = "lb11"
 }
 
 variable "humhub_version" {
@@ -131,17 +72,6 @@ variable "humhub_admin_password" {
   sensitive   = true
 }
 
-variable "enable_ssl" {
-  description = "Whether to enable SSL/TLS with Let's Encrypt"
-  type        = bool
-  default     = true
-}
-
-variable "letsencrypt_email" {
-  description = "Email address for Let's Encrypt certificate registration"
-  type        = string
-  default     = ""
-}
 
 variable "php_version" {
   description = "PHP version to install"
@@ -221,8 +151,20 @@ variable "single_server_mode" {
   default     = false
 }
 
-variable "use_floating_ips" {
-  description = "Use floating IPs instead of primary IPs (bypasses primary IP limits, costs extra ~€1.19/month per IP)"
-  type        = bool
-  default     = false
+
+variable "tailscale_api_key" {
+  description = "Tailscale API key for device management (required for automatic cleanup on destroy)"
+  type        = string
+  sensitive   = true
+}
+
+variable "tailscale_tailnet" {
+  description = "Tailscale tailnet name (e.g., 'example.com' or 'user@domain.com')"
+  type        = string
+}
+
+variable "tailscale_username" {
+  description = "Username for the created user on Tailscale servers"
+  type        = string
+  default     = "admin"
 }

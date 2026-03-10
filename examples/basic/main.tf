@@ -5,12 +5,22 @@ terraform {
       source  = "hetznercloud/hcloud"
       version = "~> 1.45"
     }
+    tailscale = {
+      source  = "tailscale/tailscale"
+      version = "~> 0.17"
+    }
   }
 }
 
 # Configure the Hetzner Cloud Provider
 provider "hcloud" {
   token = var.hcloud_token
+}
+
+# Configure the Tailscale Provider
+provider "tailscale" {
+  api_key = var.tailscale_api_key
+  tailnet = var.tailscale_tailnet
 }
 
 # Use the HumHub module
@@ -27,14 +37,7 @@ module "humhub" {
   database_server_type   = var.database_server_type
   redis_server_type      = var.redis_server_type
 
-  # Network configuration
-  network_cidr = var.network_cidr
-  subnet_cidr  = var.subnet_cidr
 
-  # Domain and SSL
-  domain_name       = var.domain_name
-  enable_ssl        = var.enable_ssl
-  letsencrypt_email = var.letsencrypt_email
 
   # HumHub configuration
   humhub_version        = var.humhub_version
@@ -42,11 +45,7 @@ module "humhub" {
   humhub_admin_username = var.humhub_admin_username
   humhub_admin_password = var.humhub_admin_password
 
-  # Security
-  allowed_ssh_ips = var.allowed_ssh_ips
-
   # Optional features
-  enable_load_balancer = var.enable_load_balancer
   backup_enabled       = var.backup_enabled
   monitoring_enabled   = var.monitoring_enabled
 
@@ -55,6 +54,11 @@ module "humhub" {
   keycloak_server_url  = var.keycloak_server_url
   keycloak_realm       = var.keycloak_realm
   keycloak_client_id   = var.keycloak_client_id
+
+  # Tailscale configuration
+  tailscale_api_key = var.tailscale_api_key
+  tailscale_tailnet = var.tailscale_tailnet
+  tailscale_username = var.tailscale_username
 
   tags = var.tags
 }

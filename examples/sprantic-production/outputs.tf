@@ -39,20 +39,15 @@ output "dns_configuration" {
   }
 }
 
-output "ssl_status" {
-  description = "SSL certificate information"
-  value = {
-    enabled = true
-    domain  = "humhub.sprantic.ai"
-    issuer  = "Let's Encrypt"
-    email   = "admin@sprantic.ai"
-  }
-}
-
 output "monitoring_endpoints" {
   description = "Monitoring endpoints (if enabled)"
   value = {
     prometheus = "http://${module.humhub_sprantic.app_server_ip}:9090"
     grafana    = "http://${module.humhub_sprantic.app_server_ip}:3000"
   }
+}
+
+output "runcmd" {
+  value = module.humhub_sprantic.runcmd
+  sensitive = true
 }
